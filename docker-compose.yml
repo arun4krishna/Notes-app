@@ -1,0 +1,34 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: notes-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+
+  server:
+    build: ./server
+    container_name: notes-server
+    restart: unless-stopped
+    depends_on:
+      - mongo
+    env_file:
+      - ./server/.env
+    environment:
+      MONGO_URI: mongodb://mongo:27017/notes-app
+    ports:
+      - "5000:5000"
+
+  client:
+    build: ./client
+    container_name: notes-client
+    restart: unless-stopped
+    depends_on:
+      - server
+    ports:
+      - "5173:80"
+
+volumes:
+  mongo-data:
